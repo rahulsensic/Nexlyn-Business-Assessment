@@ -1,0 +1,153 @@
+{
+  "project_name": "Nexlyn Process Architect™",
+  "theme": "dark",
+  "archetype": "5 (Luxury / Premium SaaS)",
+  "global_rules": {
+    "design_philosophy": "Premium business systems software. Clean spacing, professional typography, strong visual hierarchy. Avoid bright startup colors, cartoon graphics, emojis, gamification.",
+    "animations": "No unnecessary animations. Use purely functional micro-interactions (opacity/color shifts on hover). No bouncy or playful motion.",
+    "responsiveness": "Mobile responsive, desktop optimized.",
+    "component_style": "Linear / Attio aesthetic. Dense but clean information architecture, minimal chrome, 1px subtle borders, no heavy shadows."
+  },
+  "typography": {
+    "fonts": [
+      {
+        "family": "Playfair Display",
+        "usage": "Headings (H1, H2, H3), Hero Section, Report Titles",
+        "google_font_url": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      },
+      {
+        "family": "Manrope",
+        "usage": "Body text, UI elements, input fields, labels, buttons, generated report content",
+        "google_font_url": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+      }
+    ],
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl font-serif tracking-tight text-white",
+      "h2": "text-2xl sm:text-3xl font-serif tracking-tight text-white",
+      "h3": "text-xl font-serif tracking-tight text-white",
+      "body": "text-base font-sans text-gray-300 leading-relaxed",
+      "label": "text-sm font-sans font-medium text-gray-200",
+      "helper_text": "text-xs font-sans text-gray-500 mt-1.5"
+    }
+  },
+  "colors": {
+    "background": "#111315",
+    "foreground": "#FFFFFF",
+    "primary": "#D4A017",
+    "primary_foreground": "#111315",
+    "card": "#181A1D",
+    "card_foreground": "#FFFFFF",
+    "muted": "#1E2125",
+    "muted_foreground": "#8A8F98",
+    "border": "#282B30",
+    "input": "#181A1D",
+    "ring": "#D4A017",
+    "tailwind_config_overrides": {
+      "--background": "210 10% 7%",
+      "--foreground": "0 0% 100%",
+      "--primary": "43 82% 46%",
+      "--primary-foreground": "210 10% 7%",
+      "--card": "210 9% 10%",
+      "--card-foreground": "0 0% 100%",
+      "--muted": "214 10% 13%",
+      "--muted-foreground": "216 6% 57%",
+      "--border": "216 9% 17%",
+      "--input": "210 9% 10%",
+      "--ring": "43 82% 46%",
+      "--radius": "0.375rem"
+    }
+  },
+  "layout_and_spacing": {
+    "spacing_scale": "Generous spacing in the landing page (py-24, gap-12), tighter utilitarian spacing in the workspace (p-6, gap-4).",
+    "dashboard_grid": "Sidebar (w-64 fixed or hidden on mobile) + Main Content area. The input area and output area should use a two-column split on wide screens or stack on smaller screens.",
+    "borders": "1px solid border-border for all structural elements (sidebar divider, inputs, cards).",
+    "radius": "rounded-md (6px) for subtle, professional corners. No pill-shaped buttons."
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-[#E5B535] font-semibold transition-colors rounded-md px-4 py-2",
+      "secondary": "bg-transparent border border-border text-foreground hover:bg-muted transition-colors rounded-md px-4 py-2"
+    },
+    "inputs": {
+      "style": "bg-input border border-border text-foreground rounded-md px-3 py-2 focus:ring-1 focus:ring-primary focus:border-primary transition-all",
+      "guidance": "Provide placeholder examples inside fields. Add helper text below input area as guidance only. No pre-filled forms."
+    },
+    "sidebar": {
+      "style": "bg-background border-r border-border h-full flex flex-col p-4",
+      "active_link": "bg-muted text-white font-medium rounded-md px-3 py-2",
+      "disabled_link": "text-muted-foreground opacity-50 cursor-not-allowed flex items-center justify-between px-3 py-2",
+      "disabled_badge": "text-[10px] uppercase tracking-wider bg-border text-muted-foreground px-1.5 py-0.5 rounded-sm"
+    },
+    "report_sections": {
+      "style": "border-b border-border py-8 last:border-0",
+      "title": "flex justify-between items-center mb-4 h3",
+      "copy_button": "text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
+    }
+  },
+  "views": {
+    "landing": {
+      "description": "Executive messaging hero. Blank workspace on landing, no demo templates.",
+      "elements": [
+        "Header with Logo",
+        "Hero Section (Playfair Display h1, short subtext, CTA to start)",
+        "Background: subtle dark abstract texture or pure #111315."
+      ]
+    },
+    "workspace": {
+      "description": "Premium SaaS dashboard split between Input and Output.",
+      "sidebar_nav": [
+        { "name": "Process Architect", "status": "active" },
+        { "name": "SOP Builder", "status": "coming_soon" },
+        { "name": "Workflow Designer", "status": "coming_soon" },
+        { "name": "CRM Architecture", "status": "coming_soon" },
+        { "name": "Automation", "status": "coming_soon" },
+        { "name": "ClickUp System Builder", "status": "coming_soon" },
+        { "name": "Process Audit", "status": "coming_soon" }
+      ],
+      "input_form": {
+        "fields": [
+          { "label": "Process Name", "placeholder": "e.g., Client Onboarding Phase 1", "helper": "Name the specific process to be documented." },
+          { "label": "Department", "placeholder": "e.g., Operations / CS", "helper": "Which department owns this process?" },
+          { "label": "Process Owner", "placeholder": "e.g., Jane Doe, Head of CS", "helper": "Person accountable for maintaining this process." },
+          { "label": "Process Description", "placeholder": "e.g., The sequence of events from closed-won to first kickoff call...", "helper": "High-level overview of the goal." },
+          { "label": "Current Steps (Unstructured)", "placeholder": "e.g., 1. Sales rep marks deal closed. 2. Zapier creates folder. 3. PM sends welcome email...", "helper": "Dump everything you know. The AI will organize it.", "type": "textarea" }
+        ],
+        "submit": "Generate Process Architecture (Calls AI)"
+      },
+      "output_report": {
+        "actions": ["Copy Entire Report", "Export PDF"],
+        "sections": [
+          "1. Executive Summary",
+          "2. SOP Document",
+          "3. Checklist",
+          "4. Roles & Responsibilities",
+          "5. Risk Analysis",
+          "6. Process Improvement Recommendations"
+        ]
+      }
+    }
+  },
+  "media": {
+    "images": [
+      {
+        "category": "hero_background",
+        "url": "https://images.unsplash.com/photo-1578662996442-48f60103fc96?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwxfHxkYXJrJTIwYWJzdHJhY3QlMjB0ZXh0dXJlfGVufDB8fHx8MTc4MDkzNjUzNXww&ixlib=rb-4.1.0&q=85",
+        "description": "Subtle dark abstract texture. Apply a heavy overlay (e.g., bg-background/90) so it barely shows through."
+      }
+    ]
+  },
+  "testing": {
+    "requirements": "All interactive elements, forms, and report actions MUST have data-testid attributes (e.g., data-testid='generate-report-button')."
+  },
+  "instructions_to_main_agent": [
+    "Install and configure Playfair Display and Manrope fonts in index.css.",
+    "Override Tailwind variables in index.css as defined in colors.tailwind_config_overrides.",
+    "Do NOT use any gamified UI elements or bright startup gradients. Stick strictly to #111315 background, solid gray borders, and #D4A017 gold accents.",
+    "Build a sidebar layout. The workspace is the default page. Ensure it's responsive (hamburger menu on mobile).",
+    "Implement the form exactly with the provided placeholder and helper texts. Ensure the textareas auto-grow or have sufficient height.",
+    "Create a mock for the Claude 4.5 Sonnet generation, returning the 6 requested sections. Add a state to show a minimal loading indicator (e.g., 'Architecting process...').",
+    "Add 'Copy to clipboard' functionality for individual sections and the whole report.",
+    "Implement PDF export (client-side via window.print() or a library like html2pdf.js).",
+    "Ensure all disabled sidebar links look completely unclickable but visually present (Attio/Linear style)."
+  ]
+}
