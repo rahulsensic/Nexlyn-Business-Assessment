@@ -100,10 +100,17 @@
     color: hsl(var(--primary));
 }
 .markdown-body table {
+    display: block;
     width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
     border-collapse: collapse;
     margin: 0.75rem 0;
     font-size: 0.875rem;
+    white-space: nowrap;
+}
+@media (min-width: 640px) {
+    .markdown-body table { white-space: normal; }
 }
 .markdown-body th, .markdown-body td {
     border: 1px solid hsl(var(--border));
