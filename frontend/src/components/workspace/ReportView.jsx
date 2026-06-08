@@ -16,12 +16,36 @@ const SECTION_DEFS = [
 function CopyButton({ text, label, testId }) {
   const [copied, setCopied] = React.useState(false);
   const onCopy = async () => {
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(text);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      // Fallback for sandboxed / restricted contexts
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {
+        ok = false;
+      }
+    }
+    if (ok) {
       setCopied(true);
       toast.success(`${label} copied`);
       setTimeout(() => setCopied(false), 1500);
-    } catch {
+    } else {
       toast.error("Copy failed");
     }
   };

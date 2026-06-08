@@ -1,0 +1,70 @@
+# Nexlyn Process Architect™ — PRD
+
+## Original Problem Statement
+Build "Nexlyn AI SOP Builder™" (later renamed by user to **Nexlyn Process Architect™**) — a mobile-first premium SaaS that converts unstructured business process descriptions into 6 executive-ready documents:
+1. Executive Summary
+2. SOP Document
+3. Checklist
+4. Roles & Responsibilities
+5. Risk Analysis
+6. Process Improvement Recommendations
+
+Targeted at consultants, operations leaders, agency owners, business managers. Must feel like premium business systems software (Notion / Linear / Attio level), not a startup template or AI toy.
+
+## User Choices (verbatim)
+- AI Model: **Claude Sonnet 4.5** (`claude-sonnet-4-5-20250929`) via Emergent Universal LLM Key
+- Authentication: **None** (open MVP)
+- PDF Export: **Client-side** (jsPDF)
+- Demo templates: **REMOVED** — blank workspace + placeholder examples + helper text only
+- Brand rename: "Nexlyn AI SOP Builder" → **"Nexlyn Process Architect™"**
+- Visual: Dark mode default, `#111315` background, `#D4A017` gold accent
+- Typography: Playfair Display (headings), Manrope (body)
+- Aesthetic: Notion / Linear / Attio level, executive consulting feel
+
+## Architecture
+- **Backend**: FastAPI (single-instance) at `0.0.0.0:8001`, all routes under `/api`.
+  - `POST /api/generate` — enqueues async background job, returns `{job_id}` immediately
+  - `GET /api/generate/{job_id}` — returns `JobStatus { status, progress, report?, error? }`
+  - In-memory `JOBS` dict (acceptable for MVP). Reports persisted to MongoDB `process_reports` collection on completion.
+  - Single Claude Sonnet 4.5 call returning strict JSON with the 6 sections. Polling pattern chosen because a single LLM call exceeds the 60s ingress timeout.
+- **Frontend**: React 19 + react-router-dom v7 + Tailwind + shadcn/ui + sonner + lucide-react + jsPDF.
+  - Pages: `/` (Landing), `/workspace` (Workspace).
+  - Polling every 2s on `/api/generate/{job_id}` until status `done`/`error`.
+
+## What's Been Implemented (Feb 2026)
+- [x] Backend `POST /api/generate` + `GET /api/generate/{job_id}` (background job + polling pattern)
+- [x] Claude Sonnet 4.5 integration via `emergentintegrations.llm.chat`
+- [x] Strict JSON system prompt producing 6 markdown sections
+- [x] MongoDB persistence of completed reports (`process_reports` collection)
+- [x] Landing page (hero, capabilities grid, how-it-works, CTA, footer)
+- [x] Workspace with sidebar (Process Architect active + 6 SOON-badged future modules)
+- [x] Input form with 5 fields + helper text + placeholder examples (NO demo templates)
+- [x] GenerationProgress UI with 6 section indicators + progress bar
+- [x] ReportView with 6 sections, markdown rendering (tables, lists, checkboxes), per-section + full-report Copy
+- [x] Client-side PDF export via jsPDF (typed text, branded header)
+- [x] Mobile responsive: hamburger menu + drawer
+- [x] Clipboard fallback for restricted contexts (sandboxed iframes)
+- [x] Dark luxury theme (#111315 bg, #D4A017 accent, Playfair Display + Manrope)
+
+## Tested (Iteration 1 — 100% pass both backend & frontend)
+- Backend pytest suite at `/app/backend/tests/test_nexlyn_api.py`
+- Frontend Playwright validated landing nav, workspace form validation, full generation flow (~138s), report rendering, copy buttons, PDF export, new-process reset, and mobile drawer
+
+## Prioritized Backlog
+### P1
+- Surface a `404 / job expired` UX path if user lands on workspace mid-poll after a server restart
+- Add `min_length` / strip validation on backend Pydantic input model (frontend already validates)
+
+### P2 (future modules — architecture already supports)
+- SOP Builder, Workflow Designer, CRM Architecture Generator, Automation Recommendations, ClickUp System Builder, Process Audit Engine
+
+### P3 (commercial)
+- Auth + per-user history of generated reports
+- Team workspaces & collaboration
+- Stripe billing tier (free preview / paid full report)
+- Stored library of generated SOPs with search
+- Flowchart generation (Mermaid) from SOP
+
+## Next Action Items
+- User review of UX & AI output quality
+- Decide whether to add: auth + history, billing, or one of the future modules next
