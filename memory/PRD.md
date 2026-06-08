@@ -68,3 +68,11 @@ Targeted at consultants, operations leaders, agency owners, business managers. M
 ## Next Action Items
 - User review of UX & AI output quality
 - Decide whether to add: auth + history, billing, or one of the future modules next
+
+## Iteration 2 (Feb 2026) — Brand Polish + Validation
+- [x] Switched to Nexlyn brand system: bg `#0E1420`, primary `#22D3C5`, secondary text `#8A93A6`, Inter typography throughout (Playfair Display + Manrope removed).
+- [x] Re-mapped Tailwind `fontFamily.serif` to Inter in `tailwind.config.js` so all heading utilities produce Inter (fixed cascade issue where `@layer base` was shadowed by Tailwind utilities).
+- [x] Backend Pydantic min_length: `process_name >=5`, `process_description >=50`, `current_steps >=20`, `department >=1`, `process_owner >=1`. Returns 422 with field-level errors.
+- [x] Frontend InputForm validation matches backend exactly; live counter `(X/50 characters)` on process_description.
+- [x] AI prompt sharpened with explicit specificity rules: named tools, business-day SLAs, named role owners, measurable KPIs. Verified output references HubSpot/Notion/Loom + role-specific owners + measurable metrics (no AI fluff).
+- [x] Testing agent iteration 2: backend 7/7 pass; frontend 100% after typography fix.
