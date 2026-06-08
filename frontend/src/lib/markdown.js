@@ -91,7 +91,7 @@ export function renderMarkdown(md) {
         listType = "ul";
       }
       const checked = task[1].toLowerCase() === "x";
-      html += `<li><label class="inline-flex items-start gap-2"><input type="checkbox" ${checked ? "checked" : ""} class="mt-1 accent-[#D4A017]" />${inline(task[2])}</label></li>`;
+      html += `<li><label class="inline-flex items-start gap-2"><input type="checkbox" ${checked ? "checked" : ""} class="mt-1 accent-[#22D3C5]" />${inline(task[2])}</label></li>`;
       continue;
     }
 

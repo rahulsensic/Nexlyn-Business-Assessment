@@ -199,7 +199,7 @@ export default function ReportView({ report }) {
             <button
               onClick={handleExportPdf}
               data-testid="export-pdf-button"
-              className="inline-flex items-center gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-[#E5B535] transition-colors px-3 py-1.5 rounded-md font-semibold"
+              className="inline-flex items-center gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-[#4FE0D4] transition-colors px-3 py-1.5 rounded-md font-semibold"
             >
               <Download className="h-3.5 w-3.5" />
               Export PDF
@@ -246,7 +246,7 @@ export default function ReportView({ report }) {
         <button
           onClick={handleExportPdf}
           data-testid="export-pdf-button-bottom"
-          className="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-[#E5B535] transition-colors rounded-md px-4 py-2 text-sm font-semibold"
+          className="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-[#4FE0D4] transition-colors rounded-md px-4 py-2 text-sm font-semibold"
         >
           <Download className="h-4 w-4" />
           Export PDF

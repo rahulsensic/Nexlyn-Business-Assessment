@@ -44,7 +44,13 @@ export default function InputForm({ onSubmit, loading }) {
     Object.keys(initialState).forEach((k) => {
       if (!values[k].trim()) e[k] = "Required";
     });
-    if (values.current_steps && values.current_steps.trim().length < 20) {
+    if (!e.process_name && values.process_name.trim().length < 5) {
+      e.process_name = "At least 5 characters.";
+    }
+    if (!e.process_description && values.process_description.trim().length < 50) {
+      e.process_description = `Add more detail (${values.process_description.trim().length}/50 characters).`;
+    }
+    if (!e.current_steps && values.current_steps.trim().length < 20) {
       e.current_steps = "Add a bit more detail (at least 20 characters).";
     }
     setErrors(e);
@@ -147,7 +153,7 @@ export default function InputForm({ onSubmit, loading }) {
           type="submit"
           disabled={loading}
           data-testid="generate-button"
-          className="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-[#E5B535] disabled:opacity-50 disabled:cursor-not-allowed transition-colors rounded-md px-5 py-2.5 text-sm font-semibold"
+          className="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-[#4FE0D4] disabled:opacity-50 disabled:cursor-not-allowed transition-colors rounded-md px-5 py-2.5 text-sm font-semibold"
         >
           <Sparkles className="h-4 w-4" />
           {loading ? "Architecting…" : "Generate Process Architecture"}

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,27 +6,27 @@
 
 @layer base {
     :root {
-        /* Nexlyn dark luxury theme - applied globally (no light mode) */
-        --background: 210 10% 7%;     /* #111315 */
-        --foreground: 0 0% 100%;
-        --card: 210 9% 10%;            /* #181A1D */
+        /* Nexlyn brand system */
+        --background: 218 39% 9%;       /* #0E1420 */
+        --foreground: 0 0% 100%;        /* #FFFFFF */
+        --card: 220 35% 12%;            /* #131A29 elevated surface */
         --card-foreground: 0 0% 100%;
-        --popover: 210 9% 10%;
+        --popover: 220 35% 12%;
         --popover-foreground: 0 0% 100%;
-        --primary: 43 82% 46%;         /* #D4A017 */
-        --primary-foreground: 210 10% 7%;
-        --secondary: 214 10% 13%;
+        --primary: 174 72% 48%;         /* #22D3C5 */
+        --primary-foreground: 213 50% 7%; /* deep navy for contrast on teal */
+        --secondary: 220 35% 16%;
         --secondary-foreground: 0 0% 100%;
-        --muted: 214 10% 13%;          /* #1E2125 */
-        --muted-foreground: 216 6% 57%;
-        --accent: 43 82% 46%;
-        --accent-foreground: 210 10% 7%;
-        --destructive: 0 62% 45%;
+        --muted: 220 33% 15%;           /* #1A2336 */
+        --muted-foreground: 220 14% 60%; /* #8A93A6 */
+        --accent: 174 72% 48%;
+        --accent-foreground: 213 50% 7%;
+        --destructive: 0 70% 55%;
         --destructive-foreground: 0 0% 100%;
-        --border: 216 9% 17%;          /* #282B30 */
-        --input: 210 9% 10%;
-        --ring: 43 82% 46%;
-        --radius: 0.375rem;
+        --border: 220 33% 21%;          /* #232E47 */
+        --input: 220 35% 12%;
+        --ring: 174 72% 48%;
+        --radius: 0.5rem;
     }
 }
 
@@ -40,15 +40,19 @@
     }
     body {
         margin: 0;
-        font-family: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
+        font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+        font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01';
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        font-feature-settings: 'cv11', 'ss01';
+        letter-spacing: -0.005em;
     }
+    /* Headings: Inter at heavy weight + tight tracking — Linear / Vercel / Nexlyn-style. */
     h1, h2, h3, h4, .font-serif {
-        font-family: 'Playfair Display', ui-serif, Georgia, serif;
-        font-feature-settings: 'lnum';
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.025em;
     }
+    h1, .font-serif.h1 { font-weight: 800; letter-spacing: -0.035em; }
     ::selection {
         background: hsl(var(--primary) / 0.35);
         color: #fff;
@@ -61,32 +65,39 @@
 ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
 
+/* Nexlyn primary button hover (slightly brighter teal) */
+.nexlyn-primary-hover:hover { background-color: #4FE0D4 !important; }
+
 /* Markdown render container */
 .markdown-body {
     color: hsl(var(--foreground));
     font-size: 0.9375rem;
     line-height: 1.7;
+    letter-spacing: -0.005em;
 }
 .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: hsl(var(--foreground));
     margin-top: 1.25rem;
     margin-bottom: 0.5rem;
 }
-.markdown-body h1 { font-size: 1.5rem; }
-.markdown-body h2 { font-size: 1.25rem; }
-.markdown-body h3 { font-size: 1.05rem; }
-.markdown-body p { color: hsl(var(--foreground) / 0.85); margin: 0.5rem 0; }
+.markdown-body h1 { font-size: 1.375rem; }
+.markdown-body h2 { font-size: 1.15rem; }
+.markdown-body h3 { font-size: 1rem; }
+.markdown-body p { color: hsl(var(--foreground) / 0.88); margin: 0.5rem 0; }
 .markdown-body ul, .markdown-body ol { margin: 0.5rem 0 0.75rem 1.25rem; }
-.markdown-body li { margin: 0.25rem 0; color: hsl(var(--foreground) / 0.85); }
+.markdown-body li { margin: 0.25rem 0; color: hsl(var(--foreground) / 0.88); }
 .markdown-body strong { color: hsl(var(--foreground)); font-weight: 600; }
-.markdown-body em { color: hsl(var(--foreground) / 0.9); }
+.markdown-body em { color: hsl(var(--foreground) / 0.92); }
 .markdown-body code {
     background: hsl(var(--muted));
     padding: 0.1rem 0.35rem;
     border-radius: 4px;
     font-size: 0.85em;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: hsl(var(--primary));
 }
 .markdown-body table {
     width: 100%;
@@ -110,27 +121,27 @@
     border-left: 2px solid hsl(var(--primary));
     padding-left: 0.875rem;
     margin: 0.75rem 0;
-    color: hsl(var(--foreground) / 0.8);
+    color: hsl(var(--foreground) / 0.85);
     font-style: italic;
 }
 
-/* PDF export wrapper (forces white background, dark text) */
+/* PDF export (white background, dark text) */
 .pdf-export {
     background: #ffffff !important;
-    color: #111315 !important;
+    color: #0E1420 !important;
     padding: 40px;
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 .pdf-export h1, .pdf-export h2, .pdf-export h3 {
-    font-family: 'Playfair Display', serif;
-    color: #111315 !important;
+    font-family: 'Inter', sans-serif;
+    color: #0E1420 !important;
 }
 .pdf-export .markdown-body,
 .pdf-export .markdown-body p,
 .pdf-export .markdown-body li,
-.pdf-export .markdown-body strong { color: #111315 !important; }
-.pdf-export .markdown-body th { background: #f3f3f3 !important; color: #111315 !important; }
+.pdf-export .markdown-body strong { color: #0E1420 !important; }
+.pdf-export .markdown-body th { background: #F1F4F8 !important; color: #0E1420 !important; }
 .pdf-export .markdown-body th,
-.pdf-export .markdown-body td { border-color: #d0d0d0 !important; }
+.pdf-export .markdown-body td { border-color: #D7DDE7 !important; }
 
 [data-debug-wrapper="true"] { display: contents !important; }

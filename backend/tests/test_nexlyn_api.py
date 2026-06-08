@@ -31,6 +31,61 @@ def test_job_not_found(session):
     assert "not found" in r.json().get("detail", "").lower()
 
 
+# ---------- Pydantic validation (iteration 2) ----------
+def _valid_payload():
+    return {
+        "process_name": "Customer Onboarding",
+        "department": "Customer Success",
+        "process_owner": "Head of CS",
+        "process_description": (
+            "Convert closed-won deals into engaged paying customers within "
+            "14 days using a repeatable kickoff process."
+        ),
+        "current_steps": (
+            "1. Sales hands off in Slack 2. CSM sends welcome 3. Kickoff in 5 days"
+        ),
+    }
+
+
+def test_validate_process_name_too_short(session):
+    payload = _valid_payload()
+    payload["process_name"] = "abc"
+    r = session.post(f"{API}/generate", json=payload)
+    assert r.status_code == 422, f"Expected 422, got {r.status_code}: {r.text}"
+    detail = r.json().get("detail", [])
+    assert any(
+        d.get("loc", [])[-1] == "process_name"
+        and "at least 5 characters" in d.get("msg", "").lower()
+        for d in detail
+    ), f"Missing process_name min_length error: {detail}"
+
+
+def test_validate_process_description_too_short(session):
+    payload = _valid_payload()
+    payload["process_description"] = "too short"
+    r = session.post(f"{API}/generate", json=payload)
+    assert r.status_code == 422, f"Expected 422, got {r.status_code}: {r.text}"
+    detail = r.json().get("detail", [])
+    assert any(
+        d.get("loc", [])[-1] == "process_description"
+        and "at least 50 characters" in d.get("msg", "").lower()
+        for d in detail
+    ), f"Missing process_description min_length error: {detail}"
+
+
+def test_validate_current_steps_too_short(session):
+    payload = _valid_payload()
+    payload["current_steps"] = "1. short"
+    r = session.post(f"{API}/generate", json=payload)
+    assert r.status_code == 422, f"Expected 422, got {r.status_code}: {r.text}"
+    detail = r.json().get("detail", [])
+    assert any(
+        d.get("loc", [])[-1] == "current_steps"
+        and "at least 20 characters" in d.get("msg", "").lower()
+        for d in detail
+    ), f"Missing current_steps min_length error: {detail}"
+
+
 # ---------- Full generation flow ----------
 SAMPLE_PAYLOAD = {
     "process_name": "Customer Onboarding",

@@ -59,7 +59,7 @@ export default function Landing() {
             <Link
               to="/workspace"
               data-testid="header-open-workspace"
-              className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground hover:bg-[#E5B535] transition-colors rounded-md px-3.5 py-2 text-sm font-semibold"
+              className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground hover:bg-[#4FE0D4] transition-colors rounded-md px-3.5 py-2 text-sm font-semibold"
             >
               Open Workspace
               <ArrowUpRight className="h-4 w-4" />
@@ -74,7 +74,7 @@ export default function Landing() {
           className="absolute inset-0 opacity-[0.06] pointer-events-none"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 20% 10%, #D4A017 0, transparent 40%), radial-gradient(circle at 80% 60%, #D4A017 0, transparent 30%)",
+              "radial-gradient(circle at 20% 10%, #22D3C5 0, transparent 40%), radial-gradient(circle at 80% 60%, #22D3C5 0, transparent 30%)",
           }}
         />
         <div className="relative max-w-7xl mx-auto px-6 pt-20 pb-24 lg:pt-28 lg:pb-32">
@@ -96,7 +96,7 @@ export default function Landing() {
               <Link
                 to="/workspace"
                 data-testid="hero-start-button"
-                className="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-[#E5B535] transition-colors rounded-md px-5 py-3 text-sm font-semibold"
+                className="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-[#4FE0D4] transition-colors rounded-md px-5 py-3 text-sm font-semibold"
               >
                 Architect a process
                 <ArrowUpRight className="h-4 w-4" />
@@ -203,7 +203,7 @@ export default function Landing() {
           <Link
             to="/workspace"
             data-testid="footer-cta-button"
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-[#E5B535] transition-colors rounded-md px-5 py-3 text-sm font-semibold w-fit"
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground hover:bg-[#4FE0D4] transition-colors rounded-md px-5 py-3 text-sm font-semibold w-fit"
           >
             Open Workspace
             <ArrowUpRight className="h-4 w-4" />

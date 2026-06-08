@@ -1,0 +1,49 @@
+{
+  "summary": "Iteration 2 validation. Backend (pytest 7/7 pass, ~163s total): all iteration-1 tests still green + 3 new Pydantic min_length tests verified — POST /api/generate with process_name<5 / process_description<50 / current_steps<20 each correctly returns 422 with the exact 'String should have at least N characters' Pydantic error on the matching body field. Full happy-path generation completes status queued->running->done in ~140s producing all 6 non-empty markdown sections with progress dict all 'done'. Frontend (Playwright): Nexlyn brand mostly applied — body bg rgb(14,21,32) ≈ #0E1520 (essentially #0E1420), hero CTAs + header CTA + generate-button all teal rgb(34,211,193) ≈ #22D3C5, brand mark (rect+path) stroke is exactly #22D3C5 (NOT gold), no element references #D4A017 in className, no Playfair / Manrope font URLs loaded, body font is Inter, zero console / page errors across landing+workspace+validation+mobile flows. InputForm validation matches spec exactly: 'abc' in process_name shows 'At least 5 characters.' inline error AND blocks the POST /api/generate call (0 network requests). Short description shows 'Add more detail (9/50 characters).'. Mobile @480px hamburger opens sidebar drawer with SOON items and closes correctly. HOWEVER: critical typography regression — every H1/H2/H3 and every .font-serif element on landing AND workspace renders in serif Georgia (computed font-family: 'ui-serif, Georgia, Cambria, Times New Roman'), NOT Inter. Landing hero 'Engineer the operating system of your business.' visibly renders in serif/italic — this contradicts the iteration-2 brand spec ('Inter typography throughout, .font-serif remapped to Inter').",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Global typography (Landing.jsx, Workspace.jsx, ReportView.jsx, all components using className 'font-serif')",
+        "issue": "All H1/H2/H3 and .font-serif elements render with Tailwind's default font-serif stack (ui-serif, Georgia, Cambria, \"Times New Roman\") instead of Inter. The .font-serif override in index.css is inside @layer base, but Tailwind's .font-serif utility lives in @layer utilities which has higher cascade priority — so the base-layer override never wins. Visually: hero 'Engineer the operating system of your business.' shows in serif/italic Georgia, contradicting the iteration-2 PRD ('Inter typography throughout, Playfair Display + Manrope removed, .font-serif re-mapped to Inter weight 700/800').",
+        "selector": "h1.font-serif, h2.font-serif, .font-serif",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Compiled Tailwind CSS",
+        "issues": ["Two #D4A017 (gold) references remain in the bundled stylesheet as defined utility class rules (e.g. .accent-\\[\\#D4A017\\]). No actual element uses these classes, so nothing renders gold — but the legacy class definitions should be cleaned up from source JSX/CSS for purity (purely cosmetic / cleanup, not a user-visible bug)."]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_nexlyn_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "HIGH — Fix .font-serif → Inter remap so the override actually applies. Two clean options: (a) Extend tailwind.config.js theme.extend.fontFamily.serif = ['Inter', 'ui-sans-serif', ...] so the utility itself produces Inter. (b) Replace all className=\"font-serif ...\" with a custom class like \"font-display\" defined in tailwind config, then drop the @layer base override entirely. Option (a) is the lowest-touch fix.",
+    "LOW — Sweep source files for any remaining 'D4A017' references (accent-[#D4A017] etc.) so the compiled CSS no longer contains the old gold token at all."
+  ],
+  "critical_code_review_comments": [
+    "Backend ProcessInput now correctly enforces min_length (5 / 50 / 20) — validation surfaces clean 422 errors with field-level locs. Solid.",
+    "SYSTEM_PROMPT now includes explicit specificity rules (named tools, business-day SLAs, named roles, measurable KPIs). Real generation output from polling test confirms ~160s end-to-end with all 6 sections populated and non-trivial length (>100 chars each).",
+    "Frontend InputForm validate() exactly matches backend constraints — good defence-in-depth. The error string 'Add more detail (X/50 characters).' uses a live counter as specified.",
+    "Brand.jsx renders the angular N mark in exactly #22D3C5 (rect stroke + path stroke verified). No gold remnant.",
+    ".font-serif override in index.css @layer base is ineffective due to Tailwind cascade order — see UI bug above. This is the only meaningful regression in iteration 2."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_nexlyn_api.py (added 3 Pydantic min_length validation tests)"
+  ],
+  "success_rate": {"backend": "100% (7/7)", "frontend": "90% (typography regression on headings)"},
+  "test_credentials": "Not applicable — no auth in MVP. EMERGENT_LLM_KEY present and functional.",
+  "seed_data_creation": "One real Claude Sonnet 4.5 generation executed end-to-end during pytest (Customer Onboarding sample, ~140s) — persisted to MongoDB process_reports.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend regression suite at /app/backend/tests/test_nexlyn_api.py covers: root health, 404 on unknown job, three min_length validation tests (process_name>=5, process_description>=50, current_steps>=20), POST/generate fast-return, full poll-until-done (~140s). The remaining issue to retest after fix is the .font-serif → Inter remap: verify computed font-family on h1/h2/.font-serif elements returns 'Inter, ...' instead of 'ui-serif, Georgia, ...' on both landing and workspace pages.",
+  "rca of the issue": "Tailwind's .font-serif utility is generated inside @layer utilities. The custom override in /app/frontend/src/index.css lives inside @layer base. PostCSS / Tailwind's cascade places utilities AFTER base in the final stylesheet, so the utility wins and headings fall back to ui-serif Georgia. Reproduction: load https://sop-builder-9.preview.emergentagent.com → inspect any h1.font-serif → computed font-family is 'ui-serif, Georgia, Cambria, \"Times New Roman\", Times, serif'. Mitigation: either redefine the serif token in tailwind.config.js (theme.extend.fontFamily.serif = ['Inter', ...]) so the utility itself produces Inter, OR rename .font-serif to a custom utility (.font-display) that isn't shadowed by Tailwind."
+}
