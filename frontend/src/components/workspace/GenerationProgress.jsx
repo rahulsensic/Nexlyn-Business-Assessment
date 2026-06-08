@@ -3,6 +3,7 @@ import { Check, Loader2, Circle, AlertTriangle } from "lucide-react";
 
 const SECTION_DEFS = [
   { key: "executive_summary", title: "Executive Summary" },
+  { key: "flowchart", title: "Process Flow Diagram" },
   { key: "sop", title: "SOP Document" },
   { key: "checklist", title: "Checklist" },
   { key: "roles", title: "Roles & Responsibilities" },

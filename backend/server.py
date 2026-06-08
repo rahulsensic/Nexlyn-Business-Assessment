@@ -5,7 +5,6 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 import uuid
-import json
 import re
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
@@ -56,6 +55,7 @@ class ProcessReport(BaseModel):
     roles: str
     risks: str
     recommendations: str
+    flowchart: Optional[str] = None  # Mermaid flowchart syntax
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
@@ -70,7 +70,7 @@ class JobStatus(BaseModel):
 # ---------- In-memory job store (single-instance backend) ----------
 JOBS: Dict[str, JobStatus] = {}
 
-SECTION_KEYS: List[str] = ["executive_summary", "sop", "checklist", "roles", "risks", "recommendations"]
+SECTION_KEYS: List[str] = ["executive_summary", "sop", "checklist", "roles", "risks", "recommendations", "flowchart"]
 
 
 # ---------- Prompts ----------
@@ -84,18 +84,31 @@ Specificity rules:
 - Name owners by role (Head of CS, Account Executive, RevOps Lead, etc.), not generic ("the team").
 - Recommendations must be implementable this quarter, not aspirational.
 
-You will receive structured business process input. Return a STRICT JSON object with EXACTLY these six keys (and nothing else):
+You will receive structured business process input. Return the seven artefacts using EXACTLY this delimiter format — no preamble, no commentary, no code fences:
 
-{
-  "executive_summary": "...",
-  "sop": "...",
-  "checklist": "...",
-  "roles": "...",
-  "risks": "...",
-  "recommendations": "..."
-}
+<<<EXECUTIVE_SUMMARY>>>
+...markdown...
+<<<END>>>
+<<<SOP>>>
+...markdown...
+<<<END>>>
+<<<CHECKLIST>>>
+...markdown...
+<<<END>>>
+<<<ROLES>>>
+...markdown...
+<<<END>>>
+<<<RISKS>>>
+...markdown...
+<<<END>>>
+<<<RECOMMENDATIONS>>>
+...markdown...
+<<<END>>>
+<<<FLOWCHART>>>
+...raw mermaid syntax only...
+<<<END>>>
 
-Each value is a Markdown string (## subheadings, **bold**, bullet lists, numbered lists, GFM tables). Do NOT wrap the JSON in code fences. Do NOT include commentary outside the JSON.
+The first six sections are Markdown (## subheadings, **bold**, bullet lists, numbered lists, GFM tables). The seventh, FLOWCHART, is raw Mermaid flowchart syntax — no markdown, no code fences. Sections must appear in this exact order. Each section MUST be wrapped in its named open tag and the literal `<<<END>>>` close tag on its own line.
 
 Content rules per section:
 
@@ -111,7 +124,24 @@ Content rules per section:
 
 6. recommendations — 6-8 concrete recommendations. Each: **Recommendation: <imperative action title>** followed by 2-3 sentences containing (a) the named tool / automation / mechanism, (b) the role that owns the change, (c) the metric that proves it worked. Group under ## subheadings: ## Clarity & Standardisation, ## Operational Efficiency & Automation, ## Risk Reduction & Accountability, ## Scalability & Measurement. Every recommendation must reference something specific from the inputs — never reuse stock advice.
 
-Return only the JSON object."""
+7. flowchart — Pure Mermaid `flowchart TD` (top-down) syntax representing the end-to-end happy-path of this process. STRICT RULES:
+   - First line MUST be exactly: `flowchart TD`
+   - 6 to 12 nodes total. Each node is a single concise action or state in Title Case (3-7 words).
+   - Use shapes intentionally: `[Rectangle]` for actions, `([Rounded])` for start/end, `{Diamond}` for decisions, `[/Parallelogram/]` for inputs/outputs.
+   - Use `-->` for linear flow and `-- Yes --> ` / `-- No --> ` on decision branches.
+   - Node IDs: A, B, C, … (single letters or short alphanumeric like A1).
+   - Do NOT include any text outside the Mermaid block. Do NOT include backticks or "```mermaid" fences. Do NOT include comments.
+   - Example output (illustrative only — generate one specific to the input process):
+     flowchart TD
+       A([Lead Submitted]) --> B[CRM Record Created]
+       B --> C[Assign Owner]
+       C --> D[Send Welcome Email]
+       D --> E[Schedule Follow-Up]
+       E --> F{Qualified?}
+       F -- Yes --> G([Opportunity Created])
+       F -- No --> H([Nurture Sequence])
+
+Return only the delimited sections — nothing before <<<EXECUTIVE_SUMMARY>>> and nothing after the final <<<END>>>."""
 
 
 def _context_block(p: ProcessInput) -> str:
@@ -126,20 +156,45 @@ Current (Unstructured) Steps:
 {p.current_steps}"""
 
 
-def _extract_json(text: str) -> dict:
-    text = text.strip()
-    fence = re.match(r"^```(?:json)?\s*(.*?)\s*```$", text, re.DOTALL | re.IGNORECASE)
+SECTION_TAGS = {
+    "executive_summary": "EXECUTIVE_SUMMARY",
+    "sop": "SOP",
+    "checklist": "CHECKLIST",
+    "roles": "ROLES",
+    "risks": "RISKS",
+    "recommendations": "RECOMMENDATIONS",
+    "flowchart": "FLOWCHART",
+}
+
+
+def _parse_delimited(text: str) -> dict:
+    """Parse <<<TAG>>>...<<<END>>> delimited sections into a dict keyed by lowercase section name."""
+    if not text:
+        raise ValueError("Empty model output")
+    out: dict = {}
+    for key, tag in SECTION_TAGS.items():
+        pattern = re.compile(
+            r"<<<\s*" + re.escape(tag) + r"\s*>>>\s*(.*?)\s*<<<\s*END\s*>>>",
+            re.DOTALL | re.IGNORECASE,
+        )
+        m = pattern.search(text)
+        if m:
+            out[key] = m.group(1).strip()
+    return out
+
+
+def _normalize_flowchart(text: str) -> str:
+    """Strip code fences and ensure mermaid starts with 'flowchart TD'."""
+    if not text:
+        return ""
+    t = text.strip()
+    fence = re.match(r"^```(?:mermaid)?\s*(.*?)\s*```$", t, re.DOTALL | re.IGNORECASE)
     if fence:
-        text = fence.group(1).strip()
-    try:
-        return json.loads(text)
-    except Exception:
-        pass
-    start = text.find("{")
-    end = text.rfind("}")
-    if start != -1 and end != -1 and end > start:
-        return json.loads(text[start:end + 1])
-    raise ValueError("Could not parse JSON from model output")
+        t = fence.group(1).strip()
+    first_line = t.splitlines()[0].strip().lower() if t else ""
+    if not first_line.startswith("flowchart") and not first_line.startswith("graph"):
+        t = "flowchart TD\n" + t
+    return t
 
 
 async def _generate_full_report(p: ProcessInput) -> dict:
@@ -154,11 +209,11 @@ async def _generate_full_report(p: ProcessInput) -> dict:
 
 {_context_block(p)}
 
-Return the strict JSON object as specified."""
+Return the seven delimited sections in the exact format specified."""
 
     response = await chat.send_message(UserMessage(text=user_text))
     text = response if isinstance(response, str) else str(response)
-    return _extract_json(text)
+    return _parse_delimited(text)
 
 
 async def _run_job(job_id: str, payload: ProcessInput):
@@ -187,6 +242,7 @@ async def _run_job(job_id: str, payload: ProcessInput):
             roles=parsed["roles"],
             risks=parsed["risks"],
             recommendations=parsed["recommendations"],
+            flowchart=_normalize_flowchart(parsed.get("flowchart", "")),
         )
         job.report = report
         job.status = "done"
@@ -231,6 +287,22 @@ async def get_job(job_id: str):
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
+
+
+@api_router.get("/reports/{report_id}", response_model=ProcessReport)
+async def get_public_report(report_id: str):
+    """Public, read-only view of a previously generated report."""
+    doc = await db.process_reports.find_one({"id": report_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Report not found")
+    # Convert ISO timestamp back to datetime for response model
+    ca = doc.get("created_at")
+    if isinstance(ca, str):
+        try:
+            doc["created_at"] = datetime.fromisoformat(ca)
+        except Exception:
+            doc["created_at"] = datetime.now(timezone.utc)
+    return ProcessReport(**doc)
 
 
 app.include_router(api_router)

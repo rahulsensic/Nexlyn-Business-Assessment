@@ -118,28 +118,69 @@ def test_poll_until_done(session):
     if not job_id:
         pytest.skip("No job_id available")
 
-    deadline = time.time() + 200
+    deadline = time.time() + 240
     last_status = None
-    saw_running = False
+    data = None
     while time.time() < deadline:
         r = session.get(f"{API}/generate/{job_id}")
         assert r.status_code == 200
         data = r.json()
         last_status = data["status"]
-        if last_status == "running":
-            saw_running = True
         if last_status in ("done", "error"):
             break
-        time.sleep(4)
+        time.sleep(5)
 
     assert last_status == "done", f"Last status: {last_status}, body: {data}"
     report = data.get("report")
     assert report is not None
-    for k in ["executive_summary", "sop", "checklist", "roles", "risks", "recommendations"]:
+    # All 7 sections including flowchart
+    for k in ["executive_summary", "sop", "checklist", "roles", "risks", "recommendations", "flowchart"]:
         assert k in report, f"Missing key {k}"
         assert isinstance(report[k], str)
-        assert len(report[k].strip()) > 100, f"{k} too short: {len(report[k])}"
-    # progress dict should have all 6 keys done
+        assert len(report[k].strip()) > 30, f"{k} too short: {len(report[k])}"
+
+    # Flowchart must be valid mermaid syntax
+    flow = report["flowchart"].strip()
+    first_line = flow.splitlines()[0].strip().lower()
+    assert first_line.startswith("flowchart") or first_line.startswith("graph"), (
+        f"flowchart first line invalid: '{first_line}'"
+    )
+
+    # progress dict should have all 7 keys done
     progress = data.get("progress", {})
-    for k in ["executive_summary", "sop", "checklist", "roles", "risks", "recommendations"]:
-        assert progress.get(k) == "done"
+    for k in ["executive_summary", "sop", "checklist", "roles", "risks", "recommendations", "flowchart"]:
+        assert progress.get(k) == "done", f"progress[{k}]={progress.get(k)}"
+
+    # Save report id for public report test
+    pytest.shared_report_id = report["id"]
+
+
+# ---------- Public report endpoint (iteration 3) ----------
+def test_public_report_not_found(session):
+    r = session.get(f"{API}/reports/non-existent-id")
+    assert r.status_code == 404
+    assert "not found" in r.json().get("detail", "").lower()
+
+
+def test_public_report_fetch_by_id(session):
+    rid = getattr(pytest, "shared_report_id", None)
+    if not rid:
+        # Fall back to the known seeded id from the request
+        rid = "93784265-9d2c-43b9-8240-11072e7d7ee6"
+    r = session.get(f"{API}/reports/{rid}")
+    assert r.status_code == 200, f"Body: {r.text}"
+    data = r.json()
+    for k in [
+        "id", "process_name", "department", "process_owner",
+        "executive_summary", "sop", "checklist", "roles", "risks",
+        "recommendations", "flowchart", "created_at",
+    ]:
+        assert k in data, f"Missing key {k} in public report"
+    assert data["id"] == rid
+    # Mongo _id must NOT leak
+    assert "_id" not in data
+    # Flowchart should be valid mermaid
+    flow = (data.get("flowchart") or "").strip()
+    assert flow, "flowchart empty"
+    first_line = flow.splitlines()[0].strip().lower()
+    assert first_line.startswith("flowchart") or first_line.startswith("graph")

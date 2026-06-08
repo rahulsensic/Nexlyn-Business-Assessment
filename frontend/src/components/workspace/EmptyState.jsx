@@ -1,8 +1,9 @@
 import React from "react";
-import { FileText, ListChecks, Users, ShieldAlert, Lightbulb, BookOpen } from "lucide-react";
+import { FileText, ListChecks, Users, ShieldAlert, Lightbulb, BookOpen, GitBranch } from "lucide-react";
 
 const samples = [
   { icon: BookOpen, label: "Executive Summary", desc: "Board-ready overview, scope, owner, strategic value" },
+  { icon: GitBranch, label: "Process Flow Diagram", desc: "Auto-generated Mermaid flowchart of the happy-path" },
   { icon: FileText, label: "Standard Operating Procedure", desc: "Purpose, scope, step-by-step, KPIs, expected outcomes" },
   { icon: ListChecks, label: "Operational Checklist", desc: "Actionable, verifiable checklist version" },
   { icon: Users, label: "Roles & Responsibilities", desc: "RACI-style accountability across handoffs" },

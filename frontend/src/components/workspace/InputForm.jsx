@@ -1,26 +1,32 @@
 import React, { useState } from "react";
 import { Sparkles } from "lucide-react";
 
-const FIELDS = [
+const TEXT_FIELDS = [
   {
     key: "process_name",
     label: "Process Name",
     placeholder: "e.g., Client Onboarding — Phase 1",
     helper: "Name the specific process to be documented.",
+    min: 5,
   },
   {
     key: "department",
     label: "Department",
     placeholder: "e.g., Operations, Customer Success, Finance",
     helper: "Which department owns this process?",
+    min: 1,
   },
   {
     key: "process_owner",
     label: "Process Owner",
     placeholder: "e.g., Head of Customer Success",
     helper: "Person accountable for maintaining this process.",
+    min: 1,
   },
 ];
+
+const DESCRIPTION_MIN = 50;
+const STEPS_MIN = 20;
 
 const initialState = {
   process_name: "",
@@ -29,6 +35,21 @@ const initialState = {
   process_description: "",
   current_steps: "",
 };
+
+function Counter({ value, min, testId }) {
+  const len = value.trim().length;
+  const ok = len >= min;
+  return (
+    <span
+      data-testid={testId}
+      className={`text-[10px] font-mono tabular-nums tracking-wider ${
+        ok ? "text-primary" : "text-muted-foreground"
+      }`}
+    >
+      {len}/{min}
+    </span>
+  );
+}
 
 export default function InputForm({ onSubmit, loading }) {
   const [values, setValues] = useState(initialState);
@@ -47,11 +68,11 @@ export default function InputForm({ onSubmit, loading }) {
     if (!e.process_name && values.process_name.trim().length < 5) {
       e.process_name = "At least 5 characters.";
     }
-    if (!e.process_description && values.process_description.trim().length < 50) {
-      e.process_description = `Add more detail (${values.process_description.trim().length}/50 characters).`;
+    if (!e.process_description && values.process_description.trim().length < DESCRIPTION_MIN) {
+      e.process_description = `Add more detail (${values.process_description.trim().length}/${DESCRIPTION_MIN} characters).`;
     }
-    if (!e.current_steps && values.current_steps.trim().length < 20) {
-      e.current_steps = "Add a bit more detail (at least 20 characters).";
+    if (!e.current_steps && values.current_steps.trim().length < STEPS_MIN) {
+      e.current_steps = `Add more detail (${values.current_steps.trim().length}/${STEPS_MIN} characters).`;
     }
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -70,14 +91,21 @@ export default function InputForm({ onSubmit, loading }) {
       data-testid="process-input-form"
     >
       <div className="grid sm:grid-cols-3 gap-5">
-        {FIELDS.map((f) => (
+        {TEXT_FIELDS.map((f) => (
           <div key={f.key} className="flex flex-col">
-            <label
-              htmlFor={f.key}
-              className="text-xs font-medium text-foreground/90 mb-1.5 uppercase tracking-[0.14em]"
-            >
-              {f.label}
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                htmlFor={f.key}
+                className="text-xs font-medium text-foreground/90 uppercase tracking-[0.14em]"
+              >
+                {f.label}
+              </label>
+              <Counter
+                value={values[f.key]}
+                min={f.min}
+                testId={`counter-${f.key}`}
+              />
+            </div>
             <input
               id={f.key}
               type="text"
@@ -99,12 +127,19 @@ export default function InputForm({ onSubmit, loading }) {
       </div>
 
       <div>
-        <label
-          htmlFor="process_description"
-          className="text-xs font-medium text-foreground/90 mb-1.5 uppercase tracking-[0.14em] block"
-        >
-          Process Description
-        </label>
+        <div className="flex items-center justify-between mb-1.5">
+          <label
+            htmlFor="process_description"
+            className="text-xs font-medium text-foreground/90 uppercase tracking-[0.14em] block"
+          >
+            Process Description
+          </label>
+          <Counter
+            value={values.process_description}
+            min={DESCRIPTION_MIN}
+            testId="counter-process_description"
+          />
+        </div>
         <textarea
           id="process_description"
           rows={3}
@@ -124,12 +159,19 @@ export default function InputForm({ onSubmit, loading }) {
       </div>
 
       <div>
-        <label
-          htmlFor="current_steps"
-          className="text-xs font-medium text-foreground/90 mb-1.5 uppercase tracking-[0.14em] block"
-        >
-          Current Steps (Unstructured)
-        </label>
+        <div className="flex items-center justify-between mb-1.5">
+          <label
+            htmlFor="current_steps"
+            className="text-xs font-medium text-foreground/90 uppercase tracking-[0.14em] block"
+          >
+            Current Steps (Unstructured)
+          </label>
+          <Counter
+            value={values.current_steps}
+            min={STEPS_MIN}
+            testId="counter-current_steps"
+          />
+        </div>
         <textarea
           id="current_steps"
           rows={8}
@@ -159,7 +201,7 @@ export default function InputForm({ onSubmit, loading }) {
           {loading ? "Architecting…" : "Generate Process Architecture"}
         </button>
         <span className="text-[11px] text-muted-foreground">
-          Generates 6 documents · ~20–40s · Claude Sonnet 4.5
+          Generates 7 artefacts (6 documents + flow diagram) · ~30–60s · Claude Sonnet 4.5
         </span>
       </div>
     </form>

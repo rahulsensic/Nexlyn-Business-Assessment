@@ -12,6 +12,7 @@ import { toast } from "sonner";
 
 const SECTION_KEYS = [
   "executive_summary",
+  "flowchart",
   "sop",
   "checklist",
   "roles",
